@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt - br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sistema de ponto</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 500px;
+            margin: 20px auto;
+            padding: 15px;
+        }
+
+        input, button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            box-sizing: border-box;
+            font-size: 16px; /* Evita que o iPhone dê zoom sozinho ao clicar no campo! */
+        }
+
+            /* Regra especial que só roda quando clica em Gerar PDF */
+            @media print {
+            .nao-imprimir {
+                display: none;
+            }
+        }
+
+
+    </style>
+</head>
+<body>
+    
+    <h1>Resgistro de Ponto</h1>
+
+    <p>Colaborador: <span id="mostra-nome"></span></p>
+    <p>Codigo: <span id="mostra-codigo"></span></p>
+
+
+    <div class="nao-imprimir">
+
+    <h3>Nome</h3>
+    <input id="nome" type="text">
+    <p></p>
+    <h3>Codigo do Colaborador</h3>
+    <input id="codigo" type="text">
+    <p></p>
+    <button id="botao">Clique aqui</button>
+    <p id="saida"></p>
+
+    </div>
+
+    <div class="nao-imprimir">
+
+    <p></p>
+    <h4>Data / Hora</h4>
+    <input id="data" type="date">
+    <h5>Horario de Hora de Chegada</h5>
+    <input id="chegada" type="time">
+    <h5>Horario de Saida</h5>
+    <input id="hr_saida" type="time"> 
+    <p></p>
+    <h4>local</h4>
+    <input id="local" type="text">
+    <p></p>
+    <button id="btn-adicionar">Adicionar Dia</button>
+
+    </div>
+
+
+    <hr>
+
+
+    <ul id="lista-pontos" ></ul>
+    
+    <hr>
+
+    <div class="nao-imprimir">
+
+
+    <h4>Gerar PDF</h4>
+
+    <button id="btn_pdf">Gerar pdf</button>
+
+
+
+    <hr>
+
+    <button id="btn_limpar">Limpar Registros</button>
+
+    </div>
+
+    <script>
+        document.getElementById("mostra-nome").innerText = localStorage.getItem("nomeSalvo") || "";
+
+        document.getElementById("mostra-codigo").innerText = localStorage.getItem("codigoSalvo") || "";
+
+        document.getElementById("lista-pontos").innerHTML = localStorage.getItem    ("pontosSalvos") || "";
+
+
+
+
+      let caixa = document.getElementById("nome");
+      let botao = document.getElementById("botao");
+      let codigoid = document.getElementById("codigo");
+      let datadia = document.getElementById("data");
+      let hora_saida = document.getElementById("hr_saida");
+      let localiza = document.getElementById("local");
+      let botao_dia_hr = document.getElementById("btn-adicionar");
+      let remover_reg = document.getElementById("btn_limpar");
+      let gerado_pdf = document.getElementById("btn_pdf");
+      let hora_chegada = document.getElementById("chegada");
+
+
+
+        botao.onclick = function() {
+            let nomeDigitado = caixa.value;
+            let codigoDigitado = codigoid.value;
+
+            localStorage.setItem("nomeSalvo", nomeDigitado);
+            localStorage.setItem("codigoSalvo", codigoDigitado);
+            
+            document.getElementById("mostra-nome").innerText = nomeDigitado;
+            document.getElementById("mostra-codigo").innerText = codigoDigitado;
+        };
+
+        botao_dia_hr.onclick = function() {
+            let Horaexata = hora_saida.value;
+            let Localizacao = localiza.value;
+            let dataexata = datadia.value;
+            let horachega = hora_chegada.value;
+
+
+
+            let linha = "<li>Data: " + dataexata + " | Horario de Chegada: " + horachega + " | Horario de Saida: " + Horaexata + " | Local: " + Localizacao + "</li>";
+
+            document.getElementById("lista-pontos").innerHTML += linha;
+
+            let listacompleta = document.getElementById("lista-pontos").innerHTML            
+            localStorage.setItem("pontosSalvos", listacompleta)
+
+        }
+
+        gerado_pdf.onclick = function(){
+
+            window.print();
+
+        }
+
+
+        remover_reg.onclick = function(){
+
+            if (confirm("Apagar Todos os Dias?")) {
+                localStorage.removeItem("pontosSalvos");
+                document.getElementById("lista-pontos").innerHTML = "";
+            }
+
+            if (confirm("Apagar Dados do Colaborador Também?")) {
+                localStorage.removeItem("codigoSalvo");
+                localStorage.removeItem("nomeSalvo");
+                document.getElementById("mostra-nome").innerText = "";
+                document.getElementById("mostra-codigo").innerText = "";
+            }
+
+};
+
+
+
+    </script>
+
+
+
+</body>
+</html>
